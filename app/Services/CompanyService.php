@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Company;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CompanyService
@@ -32,6 +33,7 @@ class CompanyService
     {
         return DB::transaction(function () use ($company, $data) {
             $company->update($this->sanitizeData($data));
+
             return $company->refresh();
         });
     }
@@ -39,8 +41,10 @@ class CompanyService
     public function delete(Company $company): bool
     {
         return DB::transaction(function () use ($company) {
-            if ($company->sentShipments()->exists() ||
-                $company->receivedShipments()->exists()) {
+            if (
+                $company->sentShipments()->exists() ||
+                $company->receivedShipments()->exists()
+            ) {
                 throw ValidationException::withMessages([
                     'company' => 'This company cannot be deleted because it has shipment records.',
                 ]);
@@ -55,13 +59,16 @@ class CompanyService
         if (array_key_exists('company_name', $data)) {
             $name = strip_tags((string) $data['company_name']);
             $name = preg_replace('/\s+/u', ' ', $name) ?? $name;
-            $data['company_name'] = trim($name);
+            $name = trim($name);
 
-            if ($data['company_name'] === '') {
+            if ($name === '') {
                 throw ValidationException::withMessages([
                     'company_name' => 'The company name is required.',
                 ]);
             }
+
+            // Automatically format company names using Title Case.
+            $data['company_name'] = Str::title($name);
         }
 
         return $data;

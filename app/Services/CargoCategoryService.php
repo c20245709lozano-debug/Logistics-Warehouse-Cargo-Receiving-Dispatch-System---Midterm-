@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CargoCategory;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class CargoCategoryService
@@ -49,13 +50,16 @@ class CargoCategoryService
         if (array_key_exists('category_name', $data)) {
             $name = strip_tags((string) $data['category_name']);
             $name = preg_replace('/\s+/u', ' ', $name) ?? $name;
-            $data['category_name'] = trim($name);
+            $name = trim($name);
 
-            if ($data['category_name'] === '') {
+            if ($name === '') {
                 throw ValidationException::withMessages([
                     'category_name' => 'The category name is required.',
                 ]);
             }
+
+            // Automatically convert the category name to Title Case.
+            $data['category_name'] = Str::title($name);
         }
 
         if (array_key_exists('daily_storage_rate', $data)) {

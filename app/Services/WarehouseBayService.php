@@ -66,8 +66,10 @@ class WarehouseBayService
                 ? (float) $data['max_volume_cbm']
                 : (float) $bay->max_volume_cbm;
 
-            if ($currentWeight > $newMaxWeight ||
-                $currentVolume > $newMaxVolume) {
+            if (
+                $currentWeight > $newMaxWeight ||
+                $currentVolume > $newMaxVolume
+            ) {
                 throw ValidationException::withMessages([
                     'capacity' => 'The new bay capacity cannot be lower than its currently assigned cargo.',
                 ]);
@@ -100,7 +102,7 @@ class WarehouseBayService
             $code = strip_tags((string) $data['bay_code']);
             $code = preg_replace('/\s+/u', ' ', $code) ?? $code;
 
-            // Exam requirement: bay codes must be uppercase.
+            // Bay codes must always be uppercase.
             $data['bay_code'] = strtoupper(trim($code));
 
             if ($data['bay_code'] === '') {
