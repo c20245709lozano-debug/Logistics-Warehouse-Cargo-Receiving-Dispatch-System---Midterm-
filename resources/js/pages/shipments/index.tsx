@@ -1,5 +1,22 @@
-import { Head, Link, router } from '@inertiajs/react';
 
+import { Head, Link, router } from '@inertiajs/react';
+import AppLayout from '@/layouts/app-layout';
+import type { BreadcrumbItem } from '@/types';
+
+import {
+    ArchiveBoxIcon,
+    ArrowLeftIcon,
+    ArrowRightIcon,
+    CalendarDaysIcon,
+    CurrencyDollarIcon,
+    EyeIcon,
+    MagnifyingGlassIcon,
+    PencilSquareIcon,
+    PlusIcon,
+    TrashIcon,
+    TruckIcon,
+    XMarkIcon,
+} from '@heroicons/react/24/outline';
 
 type Company = {
     id: number;
@@ -65,6 +82,10 @@ type Props = {
     filters: Filters;
 };
 
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Shipments', href: '/shipments' },
+];
+
 export default function ShipmentsIndex({ shipments, filters }: Props) {
     const money = (value: string | number | undefined) =>
         Number(value ?? 0).toLocaleString('en-PH', {
@@ -106,45 +127,150 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
         });
     };
 
+    const storedCount = shipments.data.filter(
+        (shipment) => !shipment.dispatch_date,
+    ).length;
+
+    const dispatchedCount = shipments.data.filter(
+        (shipment) => shipment.dispatch_date,
+    ).length;
+
+    const cardClass =
+        'rounded-[24px] border border-[#E5E7DF] bg-white p-5 shadow-sm dark:border-[#303A33] dark:bg-[#202923]';
+
     return (
-        <>
-        
-<Link
-    href="/dashboard"
-    className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium transition hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800"
->
-    <span aria-hidden="true">←</span>
-    Back to Dashboard
-</Link>
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Shipment Management" />
 
-            <Head title="Shipments" />
+            <main className="min-h-screen bg-[#F7F7F2] p-4 text-[#202923] dark:bg-[#171C19] dark:text-[#F2F4EF] sm:p-6 lg:p-8">
+                <div className="mx-auto max-w-[1600px] space-y-6">
 
-            <main className="min-h-screen bg-slate-100 p-4 text-slate-800 sm:p-6 lg:p-8">
-                <div className="mx-auto max-w-[1600px]">
                     {/* Header */}
-                    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <h1 className="text-3xl font-bold tracking-tight">
-                                Shipment Management
-                            </h1>
-                            <p className="mt-2 text-slate-600">
-                                Manage cargo receiving, storage, and dispatch.
+                    <header className="relative overflow-hidden rounded-[28px] bg-[#1B4332] p-6 text-white shadow-sm sm:p-8">
+                        <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full border-[30px] border-white/5" />
+                        <div className="absolute -bottom-20 right-40 h-48 w-48 rounded-full bg-white/5" />
+
+                        <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C6D9CC]">
+                                    Logistics operations
+                                </p>
+                                <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+                                    Shipment Management
+                                </h1>
+                                <p className="mt-2 max-w-xl text-sm leading-6 text-[#D5E2D8]">
+                                    Monitor cargo receiving, warehouse storage,
+                                    and shipment dispatch records.
+                                </p>
+                            </div>
+
+                            <Link
+                                href="/shipments/create"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F7F7F2] px-5 py-3 text-sm font-bold text-[#1B4332] transition hover:bg-white"
+                            >
+                                <PlusIcon className="h-5 w-5" />
+                                Create Shipment
+                            </Link>
+                        </div>
+                    </header>
+
+                    {/* Summary Cards */}
+                    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <div className={cardClass}>
+                            <div className="flex items-center justify-between">
+                                <div className="rounded-xl bg-[#EDF3EE] p-3 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                                    <ArchiveBoxIcon className="h-6 w-6" />
+                                </div>
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
+                                    All records
+                                </span>
+                            </div>
+                            <p className="mt-5 text-3xl font-bold tabular-nums">
+                                {shipments.total}
+                            </p>
+                            <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                Total shipments
                             </p>
                         </div>
 
-                        <Link
-                            href="/shipments/create"
-                            className="inline-flex justify-center rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                        >
-                            + Create Shipment
-                        </Link>
-                    </div>
+                        <div className={cardClass}>
+                            <div className="flex items-center justify-between">
+                                <div className="rounded-xl bg-[#F5F0DF] p-3 text-[#92732D] dark:bg-[#393421] dark:text-[#E4CF8B]">
+                                    <TruckIcon className="h-6 w-6" />
+                                </div>
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
+                                    Current page
+                                </span>
+                            </div>
+                            <p className="mt-5 text-3xl font-bold tabular-nums">
+                                {storedCount}
+                            </p>
+                            <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                Currently stored
+                            </p>
+                        </div>
+
+                        <div className={cardClass}>
+                            <div className="flex items-center justify-between">
+                                <div className="rounded-xl bg-[#EAF2EB] p-3 text-[#39734D] dark:bg-[#293B2D] dark:text-[#A9D4B4]">
+                                    <ArrowRightIcon className="h-6 w-6" />
+                                </div>
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
+                                    Current page
+                                </span>
+                            </div>
+                            <p className="mt-5 text-3xl font-bold tabular-nums">
+                                {dispatchedCount}
+                            </p>
+                            <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                Dispatched shipments
+                            </p>
+                        </div>
+
+                        <div className={cardClass}>
+                            <div className="flex items-center justify-between">
+                                <div className="rounded-xl bg-[#F1ECE7] p-3 text-[#936B4D] dark:bg-[#3A3029] dark:text-[#D7B89D]">
+                                    <CurrencyDollarIcon className="h-6 w-6" />
+                                </div>
+                                <span className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
+                                    Current page
+                                </span>
+                            </div>
+                            <p className="mt-5 text-xl font-bold tabular-nums">
+                                {money(
+                                    shipments.data.reduce((total, shipment) => {
+                                        const billing =
+                                            shipment.billingStatement ??
+                                            shipment.billing_statement;
+
+                                        return (
+                                            total +
+                                            Number(billing?.total_cost ?? 0)
+                                        );
+                                    }, 0),
+                                )}
+                            </p>
+                            <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                Combined shipment costs
+                            </p>
+                        </div>
+                    </section>
 
                     {/* Search and Filters */}
-                    <section className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                        <h2 className="mb-4 text-lg font-bold">
-                            Search and Filter Shipments
-                        </h2>
+                    <section className="rounded-[24px] border border-[#E5E7DF] bg-white p-5 shadow-sm dark:border-[#303A33] dark:bg-[#202923] sm:p-6">
+                        <div className="mb-5 flex items-center gap-3">
+                            <div className="rounded-xl bg-[#EDF3EE] p-2.5 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                                <MagnifyingGlassIcon className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h2 className="font-bold">
+                                    Find Shipment Records
+                                </h2>
+                                <p className="text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                    Search and narrow down your shipment list.
+                                </p>
+                            </div>
+                        </div>
 
                         <form
                             method="GET"
@@ -154,7 +280,7 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                             <div>
                                 <label
                                     htmlFor="search"
-                                    className="mb-2 block text-sm font-medium"
+                                    className="mb-2 block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]"
                                 >
                                     Search
                                 </label>
@@ -164,14 +290,14 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                     name="search"
                                     defaultValue={filters.search}
                                     placeholder="ID, sender, receiver, category..."
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none transition placeholder:text-[#9AA39A] focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
                                 />
                             </div>
 
                             <div>
                                 <label
                                     htmlFor="status"
-                                    className="mb-2 block text-sm font-medium"
+                                    className="mb-2 block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]"
                                 >
                                     Shipment Status
                                 </label>
@@ -179,7 +305,7 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                     id="status"
                                     name="status"
                                     defaultValue={filters.status}
-                                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
                                 >
                                     <option value="all">All Shipments</option>
                                     <option value="stored">Currently Stored</option>
@@ -190,7 +316,7 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                             <div>
                                 <label
                                     htmlFor="arrival_date"
-                                    className="mb-2 block text-sm font-medium"
+                                    className="mb-2 block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]"
                                 >
                                     Arrival Date
                                 </label>
@@ -199,78 +325,76 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                     type="date"
                                     name="arrival_date"
                                     defaultValue={filters.arrival_date}
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+                                    className="w-full rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
                                 />
                             </div>
 
                             <div className="flex flex-wrap gap-2">
                                 <button
                                     type="submit"
-                                    className="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white transition hover:bg-blue-800"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24563F]"
                                 >
+                                    <MagnifyingGlassIcon className="h-4 w-4" />
                                     Search
                                 </button>
 
                                 <Link
                                     href="/shipments"
-                                    className="rounded-lg border border-slate-300 px-4 py-2.5 font-semibold text-slate-700 transition hover:bg-slate-100"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#DDE3DC] px-4 py-2.5 text-sm font-semibold text-[#536057] transition hover:bg-[#F3F5F0] dark:border-[#3B473F] dark:text-[#C6D0C7] dark:hover:bg-[#29342C]"
                                 >
+                                    <XMarkIcon className="h-4 w-4" />
                                     Clear
                                 </Link>
                             </div>
                         </form>
                     </section>
 
-                    {/* Results Summary */}
-                    <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                        <p className="text-sm text-slate-600">
-                            Showing{' '}
-                            <span className="font-semibold">
-                                {shipments.from ?? 0}–{shipments.to ?? 0}
-                            </span>{' '}
-                            of{' '}
-                            <span className="font-semibold">
-                                {shipments.total}
-                            </span>{' '}
-                            shipments
-                        </p>
+                    {/* Results */}
+                    <section className="overflow-hidden rounded-[24px] border border-[#E5E7DF] bg-white shadow-sm dark:border-[#303A33] dark:bg-[#202923]">
+                        <div className="flex flex-col gap-2 border-b border-[#E9EDE7] px-5 py-5 dark:border-[#354139] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                            <div>
+                                <h2 className="font-bold">Shipment Records</h2>
+                                <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                    Showing {shipments.from ?? 0}–{shipments.to ?? 0} of{' '}
+                                    {shipments.total} shipments
+                                </p>
+                            </div>
 
-                        <p className="text-sm text-slate-500">
-                            Page {shipments.current_page} of {shipments.last_page}
-                        </p>
-                    </div>
+                            <span className="inline-flex w-fit items-center rounded-full bg-[#EDF3EE] px-3 py-1.5 text-xs font-semibold text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                                Page {shipments.current_page} of {shipments.last_page}
+                            </span>
+                        </div>
 
-                    {/* Shipment Table */}
-                    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[1200px] table-auto text-left text-sm">
-                                <thead className="bg-slate-800 text-white">
+                            <table className="w-full min-w-[1200px] text-left text-sm">
+                                <thead className="bg-[#F1F4EF] text-xs uppercase tracking-wider text-[#58665B] dark:bg-[#29342C] dark:text-[#C6D0C7]">
                                     <tr>
                                         <th className="whitespace-nowrap px-4 py-4">ID</th>
                                         <th className="px-4 py-4">Sender</th>
                                         <th className="px-4 py-4">Receiver</th>
                                         <th className="px-4 py-4">Category</th>
-                                        <th className="whitespace-nowrap px-4 py-4">Bay</th>
-                                        <th className="whitespace-nowrap px-4 py-4">Weight (kg)</th>
-                                        <th className="whitespace-nowrap px-4 py-4">Volume (CBM)</th>
-                                        <th className="whitespace-nowrap px-4 py-4">Arrival Date</th>
-                                        <th className="whitespace-nowrap px-4 py-4">Dispatch Date</th>
-                                        <th className="whitespace-nowrap px-4 py-4">Total Cost</th>
-                                        <th className="whitespace-nowrap px-4 py-4">Actions</th>
+                                        <th className="px-4 py-4">Bay</th>
+                                        <th className="px-4 py-4">Weight (kg)</th>
+                                        <th className="px-4 py-4">Volume (CBM)</th>
+                                        <th className="px-4 py-4">Arrival Date</th>
+                                        <th className="px-4 py-4">Dispatch Date</th>
+                                        <th className="px-4 py-4">Total Cost</th>
+                                        <th className="px-4 py-4">Actions</th>
                                     </tr>
                                 </thead>
 
-                                <tbody className="divide-y divide-slate-200">
+                                <tbody className="divide-y divide-[#E9EDE7] dark:divide-[#354139]">
                                     {shipments.data.length === 0 ? (
                                         <tr>
                                             <td
                                                 colSpan={11}
-                                                className="p-8 text-center text-slate-500"
+                                                className="px-6 py-16 text-center"
                                             >
-                                                <p className="font-medium">
-                                                    No shipments match your search or filters.
+                                                <ArchiveBoxIcon className="mx-auto h-10 w-10 text-[#AAB4AC]" />
+                                                <p className="mt-3 font-semibold text-[#37433A] dark:text-[#DCE5DD]">
+                                                    No shipment records found
                                                 </p>
-                                                <p className="mt-2 text-sm">
+                                                <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
                                                     Try changing your search criteria or clearing the filters.
                                                 </p>
                                             </td>
@@ -292,75 +416,65 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                             return (
                                                 <tr
                                                     key={shipment.id}
-                                                    className="transition-colors hover:bg-slate-50"
+                                                    className="transition-colors hover:bg-[#F8F9F5] dark:hover:bg-[#263129]"
                                                 >
-                                                    <td className="whitespace-nowrap px-4 py-4 font-medium">
-                                                        {shipment.id}
+                                                    <td className="whitespace-nowrap px-4 py-4 font-bold text-[#1B4332] dark:text-[#C6D9CC]">
+                                                        #{shipment.id}
                                                     </td>
-
-                                                    <td className="max-w-48 px-4 py-4">
+                                                    <td className="max-w-48 px-4 py-4 font-medium">
                                                         {shipment.sender?.company_name ?? '—'}
                                                     </td>
-
                                                     <td className="max-w-48 px-4 py-4">
                                                         {shipment.receiver?.company_name ?? '—'}
                                                     </td>
-
                                                     <td className="max-w-48 px-4 py-4">
                                                         {category?.category_name ?? '—'}
                                                     </td>
-
                                                     <td className="whitespace-nowrap px-4 py-4">
                                                         {bay?.bay_code ?? '—'}
                                                     </td>
-
                                                     <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                                                         {Number(shipment.weight_kg).toLocaleString()}
                                                     </td>
-
                                                     <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                                                         {Number(shipment.volume_cbm).toLocaleString()}
                                                     </td>
-
                                                     <td className="whitespace-nowrap px-4 py-4">
                                                         {formatDate(shipment.arrival_date)}
                                                     </td>
-
                                                     <td className="whitespace-nowrap px-4 py-4">
                                                         {formatDate(shipment.dispatch_date)}
                                                     </td>
-
                                                     <td className="whitespace-nowrap px-4 py-4 font-semibold tabular-nums">
                                                         {money(billing?.total_cost)}
                                                     </td>
-
-                                                    {/* Actions */}
                                                     <td className="whitespace-nowrap px-4 py-4">
-                                                        <Link
-                                                            href={`/shipments/${shipment.id}`}
-                                                            className="font-semibold text-blue-700 hover:underline"
-                                                        >
-                                                            View
-                                                        </Link>
+                                                        <div className="flex items-center gap-2">
+                                                            <Link
+                                                                href={`/shipments/${shipment.id}`}
+                                                                title="View shipment"
+                                                                className="rounded-lg p-2 text-[#1B4332] transition hover:bg-[#EDF3EE] dark:text-[#C6D9CC] dark:hover:bg-[#2C3B31]"
+                                                            >
+                                                                <EyeIcon className="h-4 w-4" />
+                                                            </Link>
 
-                                                        <span className="px-1 text-slate-400">·</span>
+                                                            <Link
+                                                                href={`/shipments/${shipment.id}/edit`}
+                                                                title="Edit shipment"
+                                                                className="rounded-lg p-2 text-[#39734D] transition hover:bg-[#EAF2EB] dark:text-[#A9D4B4] dark:hover:bg-[#293B2D]"
+                                                            >
+                                                                <PencilSquareIcon className="h-4 w-4" />
+                                                            </Link>
 
-                                                        <Link
-                                                            href={`/shipments/${shipment.id}/edit`}
-                                                            className="font-semibold text-emerald-700 hover:underline"
-                                                        >
-                                                            Edit
-                                                        </Link>
-
-                                                        <span className="px-1 text-slate-400">·</span>
-
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => deleteShipment(shipment.id)}
-                                                            className="font-semibold text-red-600 hover:text-red-800 hover:underline"
-                                                        >
-                                                            Delete
-                                                        </button>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => deleteShipment(shipment.id)}
+                                                                title="Delete shipment"
+                                                                className="rounded-lg p-2 text-[#A34D45] transition hover:bg-[#F8EDEA] dark:text-[#E6A49C] dark:hover:bg-[#3B2927]"
+                                                            >
+                                                                <TrashIcon className="h-4 w-4" />
+                                                            </button>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             );
@@ -369,49 +483,36 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                 </tbody>
                             </table>
                         </div>
-                    </div>
 
-                    {/* Pagination */}
-                    {shipments.last_page > 1 && (
-                        <nav
-                            aria-label="Shipment pagination"
-                            className="mt-5 flex flex-wrap gap-2"
-                        >
-                            {shipments.links.map((link, index) => (
-                                <Link
-                                    key={`${index}-${link.label}`}
-                                    href={link.url ?? '/shipments'}
-                                    preserveScroll
-                                    preserveState
-                                    only={['shipments', 'filters']}
-                                    className={`rounded-lg border px-3 py-2 text-sm ${
-                                        link.active
-                                            ? 'border-blue-700 bg-blue-700 text-white'
-                                            : 'border-slate-300 bg-white text-slate-700'
-                                    } ${
-                                        !link.url
-                                            ? 'pointer-events-none opacity-50'
-                                            : 'hover:bg-slate-100'
-                                    }`}
-                                    dangerouslySetInnerHTML={{
-                                        __html: link.label,
-                                    }}
-                                />
-                            ))}
-                        </nav>
-                    )}
-
-                    {/* Back to Dashboard */}
-                    <div className="mt-6">
-                        <Link
-                            href="/dashboard"
-                            className="text-sm font-medium text-blue-700 hover:underline"
-                        >
-                            ← Back to Dashboard
-                        </Link>
-                    </div>
+                        {shipments.last_page > 1 && (
+                            <nav
+                                aria-label="Shipment pagination"
+                                className="flex flex-wrap gap-2 border-t border-[#E9EDE7] px-5 py-4 dark:border-[#354139] sm:px-6"
+                            >
+                                {shipments.links.map((link, index) => (
+                                    <Link
+                                        key={`${index}-${link.label}`}
+                                        href={link.url ?? '/shipments'}
+                                        preserveScroll
+                                        preserveState
+                                        only={['shipments', 'filters']}
+                                        className={`rounded-xl border px-3 py-2 text-sm font-medium transition ${link.active
+                                                ? 'border-[#1B4332] bg-[#1B4332] text-white'
+                                                : 'border-[#DDE3DC] bg-white text-[#536057] hover:bg-[#F1F4EF] dark:border-[#3B473F] dark:bg-[#202923] dark:text-[#C6D0C7] dark:hover:bg-[#29342C]'
+                                            } ${!link.url
+                                                ? 'pointer-events-none opacity-40'
+                                                : ''
+                                            }`}
+                                        dangerouslySetInnerHTML={{
+                                            __html: link.label,
+                                        }}
+                                    />
+                                ))}
+                            </nav>
+                        )}
+                    </section>
                 </div>
             </main>
-        </>
+        </AppLayout>
     );
 }

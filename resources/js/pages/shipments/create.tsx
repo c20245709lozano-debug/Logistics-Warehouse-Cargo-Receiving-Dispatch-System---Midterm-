@@ -1,5 +1,19 @@
+
 import { Head, Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import AppLayout from '@/layouts/app-layout';
+import type { BreadcrumbItem } from '@/types';
+
+import {
+    ArchiveBoxIcon,
+    ArrowLeftIcon,
+    BuildingOffice2Icon,
+    CalendarDaysIcon,
+    CubeIcon,
+    CurrencyDollarIcon,
+    ScaleIcon,
+    TruckIcon,
+} from '@heroicons/react/24/outline';
 
 type Company = {
     id: number;
@@ -37,6 +51,11 @@ type ShipmentForm = {
     shipping_fee: string;
 };
 
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Shipments', href: '/shipments' },
+    { title: 'Create Shipment', href: '/shipments/create' },
+];
+
 export default function CreateShipment({
     companies,
     categories,
@@ -57,54 +76,80 @@ export default function CreateShipment({
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-
         post('/shipments');
     }
 
     const fieldClass =
-        'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-800 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100';
+        'mt-1 w-full rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none transition placeholder:text-[#9AA39A] focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF] dark:placeholder:text-[#7E8A80]';
 
-    const labelClass = 'block text-sm font-semibold text-slate-700';
+    const labelClass =
+        'block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]';
 
     function errorMessage(field: keyof ShipmentForm) {
         const message = errors[field];
 
         return message ? (
-            <p className="mt-1 text-sm text-red-600">{message}</p>
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {message}
+            </p>
         ) : null;
     }
 
+    const sectionClass =
+        'rounded-[24px] border border-[#E5E7DF] bg-white p-5 shadow-sm dark:border-[#303A33] dark:bg-[#202923] sm:p-6';
+
     return (
-        <>
+        <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Create Shipment" />
 
-            <main className="min-h-screen bg-slate-100 p-4 sm:p-8">
-                <div className="mx-auto max-w-4xl">
-                    <div className="mb-6">
-                        <Link
-                            href="/shipments"
-                            className="text-sm font-medium text-blue-700 hover:underline"
-                        >
-                            ← Back to Shipments
-                        </Link>
+            <main className="min-h-screen bg-[#F7F7F2] p-4 text-[#202923] dark:bg-[#171C19] dark:text-[#F2F4EF] sm:p-6 lg:p-8">
+                <div className="mx-auto max-w-5xl space-y-6">
 
-                        <h1 className="mt-4 text-3xl font-bold text-slate-800">
-                            Create Shipment
-                        </h1>
-
-                        <p className="mt-2 text-slate-600">
-                            Enter the cargo details below.
-                        </p>
-                    </div>
-
-                    <form
-                        onSubmit={submit}
-                        className="space-y-6 rounded-xl bg-white p-5 shadow sm:p-8"
+                    <Link
+                        href="/shipments"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-[#1B4332] transition hover:text-[#39734D] dark:text-[#C6D9CC] dark:hover:text-white"
                     >
-                        <section>
-                            <h2 className="mb-4 text-lg font-bold text-slate-800">
-                                Company Information
-                            </h2>
+                        <ArrowLeftIcon className="h-4 w-4" />
+                        Back to Shipments
+                    </Link>
+
+                    <header className="relative overflow-hidden rounded-[28px] bg-[#1B4332] p-6 text-white sm:p-8">
+                        <div className="absolute -right-10 -top-12 h-48 w-48 rounded-full border-[25px] border-white/5" />
+
+                        <div className="relative flex items-start gap-4">
+                            <div className="rounded-2xl bg-white/10 p-3">
+                                <TruckIcon className="h-7 w-7" />
+                            </div>
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C6D9CC]">
+                                    Shipment records
+                                </p>
+                                <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
+                                    Create Shipment
+                                </h1>
+                                <p className="mt-2 max-w-xl text-sm leading-6 text-[#D5E2D8]">
+                                    Enter the company, cargo, warehouse, and
+                                    receiving details to register a new shipment.
+                                </p>
+                            </div>
+                        </div>
+                    </header>
+
+                    <form onSubmit={submit} className="space-y-5">
+
+                        {/* Company Information */}
+                        <section className={sectionClass}>
+                            <div className="mb-5 flex items-center gap-3">
+                                <div className="rounded-xl bg-[#EDF3EE] p-2.5 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                                    <BuildingOffice2Icon className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h2 className="font-bold">Company Information</h2>
+                                    <p className="text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                        Identify the sender and receiving company.
+                                    </p>
+                                </div>
+                            </div>
 
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <div>
@@ -116,18 +161,12 @@ export default function CreateShipment({
                                         className={fieldClass}
                                         value={data.sender_company_id}
                                         onChange={(e) =>
-                                            setData(
-                                                'sender_company_id',
-                                                e.target.value,
-                                            )
+                                            setData('sender_company_id', e.target.value)
                                         }
                                     >
                                         <option value="">Select sender</option>
                                         {companies.map((company) => (
-                                            <option
-                                                key={company.id}
-                                                value={company.id}
-                                            >
+                                            <option key={company.id} value={company.id}>
                                                 {company.company_name}
                                             </option>
                                         ))}
@@ -144,18 +183,12 @@ export default function CreateShipment({
                                         className={fieldClass}
                                         value={data.receiver_company_id}
                                         onChange={(e) =>
-                                            setData(
-                                                'receiver_company_id',
-                                                e.target.value,
-                                            )
+                                            setData('receiver_company_id', e.target.value)
                                         }
                                     >
                                         <option value="">Select receiver</option>
                                         {companies.map((company) => (
-                                            <option
-                                                key={company.id}
-                                                value={company.id}
-                                            >
+                                            <option key={company.id} value={company.id}>
                                                 {company.company_name}
                                             </option>
                                         ))}
@@ -165,10 +198,19 @@ export default function CreateShipment({
                             </div>
                         </section>
 
-                        <section>
-                            <h2 className="mb-4 text-lg font-bold text-slate-800">
-                                Cargo and Warehouse
-                            </h2>
+                        {/* Cargo and Warehouse */}
+                        <section className={sectionClass}>
+                            <div className="mb-5 flex items-center gap-3">
+                                <div className="rounded-xl bg-[#EDF3EE] p-2.5 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                                    <ArchiveBoxIcon className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h2 className="font-bold">Cargo and Warehouse</h2>
+                                    <p className="text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                        Specify the cargo type, storage bay, and measurements.
+                                    </p>
+                                </div>
+                            </div>
 
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <div>
@@ -180,22 +222,14 @@ export default function CreateShipment({
                                         className={fieldClass}
                                         value={data.cargo_category_id}
                                         onChange={(e) =>
-                                            setData(
-                                                'cargo_category_id',
-                                                e.target.value,
-                                            )
+                                            setData('cargo_category_id', e.target.value)
                                         }
                                     >
                                         <option value="">Select category</option>
                                         {categories.map((category) => (
-                                            <option
-                                                key={category.id}
-                                                value={category.id}
-                                            >
+                                            <option key={category.id} value={category.id}>
                                                 {category.category_name} — ₱
-                                                {Number(
-                                                    category.daily_storage_rate,
-                                                ).toFixed(2)}
+                                                {Number(category.daily_storage_rate).toFixed(2)}
                                                 /day
                                             </option>
                                         ))}
@@ -212,26 +246,16 @@ export default function CreateShipment({
                                         className={fieldClass}
                                         value={data.warehouse_bay_id}
                                         onChange={(e) =>
-                                            setData(
-                                                'warehouse_bay_id',
-                                                e.target.value,
-                                            )
+                                            setData('warehouse_bay_id', e.target.value)
                                         }
                                     >
                                         <option value="">Select bay</option>
                                         {bays.map((bay) => (
-                                            <option
-                                                key={bay.id}
-                                                value={bay.id}
-                                            >
+                                            <option key={bay.id} value={bay.id}>
                                                 {bay.bay_code} — Max{' '}
-                                                {Number(
-                                                    bay.max_weight_kg,
-                                                ).toLocaleString()}{' '}
+                                                {Number(bay.max_weight_kg).toLocaleString()}{' '}
                                                 kg /{' '}
-                                                {Number(
-                                                    bay.max_volume_cbm,
-                                                ).toLocaleString()}{' '}
+                                                {Number(bay.max_volume_cbm).toLocaleString()}{' '}
                                                 CBM
                                             </option>
                                         ))}
@@ -243,18 +267,21 @@ export default function CreateShipment({
                                     <label className={labelClass}>
                                         Weight (kg)
                                     </label>
-                                    <input
-                                        type="number"
-                                        min="0.01"
-                                        step="0.01"
-                                        required
-                                        className={fieldClass}
-                                        value={data.weight_kg}
-                                        onChange={(e) =>
-                                            setData('weight_kg', e.target.value)
-                                        }
-                                        placeholder="Enter cargo weight"
-                                    />
+                                    <div className="relative">
+                                        <ScaleIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#89958B]" />
+                                        <input
+                                            type="number"
+                                            min="0.01"
+                                            step="0.01"
+                                            required
+                                            className={`${fieldClass} pl-10`}
+                                            value={data.weight_kg}
+                                            onChange={(e) =>
+                                                setData('weight_kg', e.target.value)
+                                            }
+                                            placeholder="Enter cargo weight"
+                                        />
+                                    </div>
                                     {errorMessage('weight_kg')}
                                 </div>
 
@@ -262,27 +289,39 @@ export default function CreateShipment({
                                     <label className={labelClass}>
                                         Volume (CBM)
                                     </label>
-                                    <input
-                                        type="number"
-                                        min="0.01"
-                                        step="0.01"
-                                        required
-                                        className={fieldClass}
-                                        value={data.volume_cbm}
-                                        onChange={(e) =>
-                                            setData('volume_cbm', e.target.value)
-                                        }
-                                        placeholder="Enter cargo volume"
-                                    />
+                                    <div className="relative">
+                                        <CubeIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#89958B]" />
+                                        <input
+                                            type="number"
+                                            min="0.01"
+                                            step="0.01"
+                                            required
+                                            className={`${fieldClass} pl-10`}
+                                            value={data.volume_cbm}
+                                            onChange={(e) =>
+                                                setData('volume_cbm', e.target.value)
+                                            }
+                                            placeholder="Enter cargo volume"
+                                        />
+                                    </div>
                                     {errorMessage('volume_cbm')}
                                 </div>
                             </div>
                         </section>
 
-                        <section>
-                            <h2 className="mb-4 text-lg font-bold text-slate-800">
-                                Receiving and Dispatch
-                            </h2>
+                        {/* Receiving and Dispatch */}
+                        <section className={sectionClass}>
+                            <div className="mb-5 flex items-center gap-3">
+                                <div className="rounded-xl bg-[#EDF3EE] p-2.5 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                                    <CalendarDaysIcon className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h2 className="font-bold">Receiving and Dispatch</h2>
+                                    <p className="text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                        Record the arrival date and optional dispatch date.
+                                    </p>
+                                </div>
+                            </div>
 
                             <div className="grid gap-5 sm:grid-cols-2">
                                 <div>
@@ -295,10 +334,7 @@ export default function CreateShipment({
                                         className={fieldClass}
                                         value={data.arrival_date}
                                         onChange={(e) =>
-                                            setData(
-                                                'arrival_date',
-                                                e.target.value,
-                                            )
+                                            setData('arrival_date', e.target.value)
                                         }
                                     />
                                     {errorMessage('arrival_date')}
@@ -314,10 +350,7 @@ export default function CreateShipment({
                                         className={fieldClass}
                                         value={data.dispatch_date}
                                         onChange={(e) =>
-                                            setData(
-                                                'dispatch_date',
-                                                e.target.value,
-                                            )
+                                            setData('dispatch_date', e.target.value)
                                         }
                                     />
                                     {errorMessage('dispatch_date')}
@@ -327,40 +360,31 @@ export default function CreateShipment({
                                     <label className={labelClass}>
                                         Shipping Fee (₱)
                                     </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        required
-                                        className={fieldClass}
-                                        value={data.shipping_fee}
-                                        onChange={(e) =>
-                                            setData(
-                                                'shipping_fee',
-                                                e.target.value,
-                                            )
-                                        }
-                                        placeholder="0.00"
-                                    />
+                                    <div className="relative">
+                                        <CurrencyDollarIcon className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#89958B]" />
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            required
+                                            className={`${fieldClass} pl-10`}
+                                            value={data.shipping_fee}
+                                            onChange={(e) =>
+                                                setData('shipping_fee', e.target.value)
+                                            }
+                                            placeholder="0.00"
+                                        />
+                                    </div>
                                     {errorMessage('shipping_fee')}
                                 </div>
                             </div>
                         </section>
 
-                        {errors.sender_company_id === undefined &&
-                            errors.receiver_company_id === undefined &&
-                            errors.cargo_category_id === undefined &&
-                            errors.warehouse_bay_id === undefined &&
-                            errors.weight_kg === undefined &&
-                            errors.volume_cbm === undefined &&
-                            errors.arrival_date === undefined &&
-                            errors.dispatch_date === undefined &&
-                            errors.shipping_fee === undefined && null}
-
-                        <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
+                        {/* Actions */}
+                        <div className="flex flex-col-reverse gap-3 border-t border-[#E5E7DF] pt-5 dark:border-[#303A33] sm:flex-row sm:justify-end">
                             <Link
                                 href="/shipments"
-                                className="rounded-lg border border-slate-300 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
+                                className="inline-flex items-center justify-center rounded-xl border border-[#DDE3DC] px-6 py-3 text-sm font-semibold text-[#536057] transition hover:bg-[#F1F4EF] dark:border-[#3B473F] dark:text-[#C6D0C7] dark:hover:bg-[#29342C]"
                             >
                                 Cancel
                             </Link>
@@ -368,16 +392,15 @@ export default function CreateShipment({
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#24563F] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {processing
-                                    ? 'Saving Shipment...'
-                                    : 'Save Shipment'}
+                                <TruckIcon className="h-4 w-4" />
+                                {processing ? 'Saving Shipment...' : 'Save Shipment'}
                             </button>
                         </div>
                     </form>
                 </div>
             </main>
-        </>
+        </AppLayout>
     );
 }

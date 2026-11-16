@@ -1,5 +1,21 @@
+
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import AppLayout from '@/layouts/app-layout';
+import type { BreadcrumbItem } from '@/types';
+
+import {
+    ArchiveBoxIcon,
+    ArrowLeftIcon,
+    CalendarDaysIcon,
+    CheckCircleIcon,
+    ClockIcon,
+    CubeIcon,
+    CurrencyDollarIcon,
+    PencilSquareIcon,
+    ScaleIcon,
+    TruckIcon,
+} from '@heroicons/react/24/outline';
 
 type Company = {
     id: number;
@@ -9,14 +25,11 @@ type Company = {
 type CargoCategory = {
     id: number;
     category_name: string;
-    daily_storage_rate: number | string;
 };
 
 type WarehouseBay = {
     id: number;
     bay_code: string;
-    max_weight_kg: number | string;
-    max_volume_cbm: number | string;
 };
 
 type BillingStatement = {
@@ -50,6 +63,28 @@ function money(value: number | string | undefined): string {
     });
 }
 
+function formatDate(value: string | null | undefined): string {
+    if (!value) return 'Not yet dispatched';
+
+    const datePart = value.slice(0, 10);
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datePart);
+
+    if (!match) return value;
+
+    const [, year, month, day] = match;
+    const date = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day),
+    );
+
+    return date.toLocaleDateString('en-PH', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+    });
+}
+
 function Detail({
     label,
     value,
@@ -58,19 +93,26 @@ function Detail({
     value: string | number;
 }) {
     return (
-        <div>
-            <dt className="text-sm font-medium text-gray-600">{label}</dt>
-            <dd className="mt-1 break-words text-base font-semibold text-gray-900">
+        <div className="min-w-0">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
+                {label}
+            </dt>
+            <dd className="mt-2 break-words text-base font-semibold text-[#202923] dark:text-[#F2F4EF]">
                 {value}
             </dd>
         </div>
     );
 }
 
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Shipments', href: '/shipments' },
+    { title: 'Shipment Details', href: '#' },
+];
+
 export default function ShowShipment({ shipment }: Props) {
     const [dispatchDate, setDispatchDate] = useState(
         shipment.dispatch_date?.slice(0, 10) ??
-            new Date().toLocaleDateString('en-CA'),
+        new Date().toLocaleDateString('en-CA'),
     );
 
     const [processing, setProcessing] = useState(false);
@@ -124,138 +166,189 @@ export default function ShowShipment({ shipment }: Props) {
 
     const billing = shipment.billing_statement;
 
+    const cardClass =
+        'rounded-[24px] border border-[#E5E7DF] bg-white p-5 shadow-sm dark:border-[#303A33] dark:bg-[#202923] sm:p-6';
+
+    const formattedWeight = Number(shipment.weight_kg).toLocaleString(
+        'en-PH',
+    );
+
+    const formattedVolume = Number(shipment.volume_cbm).toLocaleString(
+        'en-PH',
+    );
+
     return (
-        <>
+        <AppLayout
+            breadcrumbs={[
+                { title: 'Shipments', href: '/shipments' },
+                {
+                    title: `Shipment #${shipment.id}`,
+                    href: `/shipments/${shipment.id}`,
+                },
+            ]}
+        >
             <Head title={`Shipment #${shipment.id}`} />
 
-            <main className="min-h-screen bg-gray-100 px-4 py-8 sm:px-6 lg:px-8">
+            <main className="min-h-screen bg-[#F7F7F2] p-4 text-[#202923] dark:bg-[#171C19] dark:text-[#F2F4EF] sm:p-6 lg:p-8">
                 <div className="mx-auto max-w-5xl space-y-6">
-                    {/* Page heading */}
-                    <header className="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <h1 className="text-2xl font-bold text-gray-900">
-                                Shipment #{shipment.id}
-                            </h1>
 
-                            <p className="mt-1 text-sm text-gray-600">
-                                Shipment details and dispatch management
-                            </p>
+                    {/* Header */}
+                    <header className="relative overflow-hidden rounded-[28px] bg-[#1B4332] p-6 text-white shadow-sm sm:p-8">
+                        <div className="absolute -right-10 -top-12 h-48 w-48 rounded-full border-[25px] border-white/5" />
+
+                        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C6D9CC]">
+                                    Shipment details
+                                </p>
+                                <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+                                    Shipment #{shipment.id}
+                                </h1>
+                                <p className="mt-2 text-sm leading-6 text-[#D5E2D8]">
+                                    Review cargo information, dispatch status,
+                                    and billing details.
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                    href={`/shipments/${shipment.id}/edit`}
+                                    className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
+                                >
+                                    <PencilSquareIcon className="h-4 w-4" />
+                                    Edit Shipment
+                                </Link>
+
+                                <Link
+                                    href="/shipments"
+                                    className="inline-flex items-center gap-2 rounded-xl bg-[#F7F7F2] px-4 py-2.5 text-sm font-semibold text-[#1B4332] transition hover:bg-white"
+                                >
+                                    <ArrowLeftIcon className="h-4 w-4" />
+                                    Back
+                                </Link>
+                            </div>
                         </div>
 
-                        <Link
-                            href="/shipments"
-                            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-800 transition hover:bg-gray-50"
-                        >
-                            Back to Shipments
-                        </Link>
+                        <div className="relative mt-6 border-t border-white/15 pt-5">
+                            {shipment.dispatch_date ? (
+                                <span className="inline-flex items-center gap-2 rounded-full bg-[#D9EBDD] px-3 py-1.5 text-xs font-bold text-[#24563F]">
+                                    <CheckCircleIcon className="h-4 w-4" />
+                                    Dispatched
+                                </span>
+                            ) : (
+                                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4E9C9] px-3 py-1.5 text-xs font-bold text-[#795E20]">
+                                    <ClockIcon className="h-4 w-4" />
+                                    Currently Stored
+                                </span>
+                            )}
+                        </div>
                     </header>
 
-                    {/* Shipment information */}
-                    <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-                        <h2 className="mb-5 text-lg font-bold text-gray-900">
-                            Shipment Information
-                        </h2>
+                    {/* Shipment Information */}
+                    <section className={cardClass}>
+                        <div className="mb-6 flex items-center gap-3">
+                            <div className="rounded-xl bg-[#EDF3EE] p-2.5 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                                <ArchiveBoxIcon className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h2 className="font-bold">Shipment Information</h2>
+                                <p className="text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                    Main details of this cargo record.
+                                </p>
+                            </div>
+                        </div>
 
-                        <dl className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+                        <dl className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2">
                             <Detail
-                                label="Sender"
-                                value={
-                                    shipment.sender?.company_name ?? '—'
-                                }
+                                label="Sender Company"
+                                value={shipment.sender?.company_name ?? '—'}
                             />
-
                             <Detail
-                                label="Receiver"
-                                value={
-                                    shipment.receiver?.company_name ?? '—'
-                                }
+                                label="Receiver Company"
+                                value={shipment.receiver?.company_name ?? '—'}
                             />
-
                             <Detail
                                 label="Cargo Category"
-                                value={
-                                    shipment.cargo_category?.category_name ??
-                                    '—'
-                                }
+                                value={shipment.cargo_category?.category_name ?? '—'}
                             />
-
                             <Detail
                                 label="Warehouse Bay"
-                                value={
-                                    shipment.warehouse_bay?.bay_code ?? '—'
-                                }
+                                value={shipment.warehouse_bay?.bay_code ?? '—'}
                             />
-
                             <Detail
                                 label="Weight"
-                                value={`${shipment.weight_kg} kg`}
+                                value={`${formattedWeight} kg`}
                             />
-
                             <Detail
                                 label="Volume"
-                                value={`${shipment.volume_cbm} CBM`}
+                                value={`${formattedVolume} CBM`}
                             />
-
                             <Detail
                                 label="Arrival Date"
-                                value={shipment.arrival_date.slice(0, 10)}
+                                value={formatDate(shipment.arrival_date)}
                             />
-
                             <Detail
                                 label="Dispatch Date"
-                                value={
-                                    shipment.dispatch_date
-                                        ? shipment.dispatch_date.slice(0, 10)
-                                        : 'Not yet dispatched'
-                                }
+                                value={formatDate(shipment.dispatch_date)}
                             />
                         </dl>
                     </section>
 
-                    {/* Dispatch management */}
-                    <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-                        <h2 className="mb-4 text-lg font-bold text-gray-900">
-                            Dispatch Management
-                        </h2>
-
-                        {shipment.dispatch_date ? (
-                            <div className="rounded-lg border border-green-200 bg-green-50 p-4">
-                                <p className="font-semibold text-green-900">
-                                    Shipment Dispatched
-                                </p>
-
-                                <p className="mt-1 text-sm text-green-800">
-                                    This shipment was dispatched on{' '}
-                                    {shipment.dispatch_date.slice(0, 10)}.
+                    {/* Dispatch Management */}
+                    <section className={cardClass}>
+                        <div className="mb-5 flex items-center gap-3">
+                            <div className="rounded-xl bg-[#EDF3EE] p-2.5 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                                <TruckIcon className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h2 className="font-bold">Dispatch Management</h2>
+                                <p className="text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                    Record when this cargo leaves the warehouse.
                                 </p>
                             </div>
-                        ) : (
-                            <div className="space-y-4">
-                                <p className="text-sm text-gray-700">
-                                    Select the date the cargo leaves the
-                                    warehouse.
-                                </p>
+                        </div>
 
-                                <div className="max-w-xs">
+                        {shipment.dispatch_date ? (
+                            <div className="rounded-2xl border border-[#CFE3D2] bg-[#EDF6EE] p-5 dark:border-[#405B45] dark:bg-[#26382A]">
+                                <div className="flex items-start gap-3">
+                                    <CheckCircleIcon className="mt-0.5 h-6 w-6 shrink-0 text-[#39734D] dark:text-[#A9D4B4]" />
+                                    <div>
+                                        <p className="font-bold text-[#24563F] dark:text-[#C6D9CC]">
+                                            Shipment Successfully Dispatched
+                                        </p>
+                                        <p className="mt-1 text-sm leading-6 text-[#536F58] dark:text-[#B4CBB8]">
+                                            This shipment was dispatched on{' '}
+                                            <strong>{formatDate(shipment.dispatch_date)}</strong>.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="space-y-5">
+                                <div className="rounded-2xl border border-[#E8DDBB] bg-[#FBF7E9] p-4 dark:border-[#625637] dark:bg-[#332F21]">
+                                    <p className="text-sm leading-6 text-[#817044] dark:text-[#C9B982]">
+                                        This shipment is still stored in the warehouse.
+                                        Select the dispatch date when the cargo leaves.
+                                    </p>
+                                </div>
+
+                                <div className="max-w-sm">
                                     <label
                                         htmlFor="dispatch_date"
-                                        className="mb-1 block text-sm font-medium text-gray-800"
+                                        className="block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]"
                                     >
                                         Dispatch Date
                                     </label>
-
                                     <input
                                         id="dispatch_date"
                                         type="date"
                                         min={shipment.arrival_date.slice(0, 10)}
                                         value={dispatchDate}
                                         onChange={(event) =>
-                                            setDispatchDate(
-                                                event.target.value,
-                                            )
+                                            setDispatchDate(event.target.value)
                                         }
                                         disabled={processing}
-                                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-gray-100"
+                                        className="mt-1 w-full rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 disabled:opacity-60 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
                                     />
                                 </div>
 
@@ -263,70 +356,73 @@ export default function ShowShipment({ shipment }: Props) {
                                     type="button"
                                     onClick={dispatchShipment}
                                     disabled={processing || !dispatchDate}
-                                    className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24563F] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                    {processing
-                                        ? 'Dispatching...'
-                                        : 'Dispatch Shipment'}
+                                    <TruckIcon className="h-4 w-4" />
+                                    {processing ? 'Dispatching...' : 'Dispatch Shipment'}
                                 </button>
                             </div>
                         )}
                     </section>
 
-                    {/* Billing statement */}
-                    <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-                        <h2 className="mb-5 text-lg font-bold text-gray-900">
-                            Billing Statement
-                        </h2>
+                    {/* Billing Statement */}
+                    <section className={cardClass}>
+                        <div className="mb-6 flex items-center gap-3">
+                            <div className="rounded-xl bg-[#F1ECE7] p-2.5 text-[#936B4D] dark:bg-[#3A3029] dark:text-[#D7B89D]">
+                                <CurrencyDollarIcon className="h-5 w-5" />
+                            </div>
+                            <div>
+                                <h2 className="font-bold">Billing Statement</h2>
+                                <p className="text-sm text-[#7A827B] dark:text-[#AAB4AC]">
+                                    Cost breakdown for this shipment.
+                                </p>
+                            </div>
+                        </div>
 
                         {billing ? (
                             <>
-                                <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-                                    <div>
-                                        <dt className="text-sm font-medium text-gray-600">
+                                <dl className="grid gap-4 sm:grid-cols-3">
+                                    <div className="rounded-2xl bg-[#F7F7F2] p-5 dark:bg-[#29342C]">
+                                        <dt className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
                                             Storage Fee
                                         </dt>
-
-                                        <dd className="mt-1 text-xl font-bold text-gray-900">
+                                        <dd className="mt-3 text-xl font-bold text-[#202923] dark:text-[#F2F4EF]">
                                             {money(billing.storage_fee)}
                                         </dd>
                                     </div>
 
-                                    <div>
-                                        <dt className="text-sm font-medium text-gray-600">
+                                    <div className="rounded-2xl bg-[#F7F7F2] p-5 dark:bg-[#29342C]">
+                                        <dt className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
                                             Shipping Fee
                                         </dt>
-
-                                        <dd className="mt-1 text-xl font-bold text-gray-900">
+                                        <dd className="mt-3 text-xl font-bold text-[#202923] dark:text-[#F2F4EF]">
                                             {money(billing.shipping_fee)}
                                         </dd>
                                     </div>
 
-                                    <div>
-                                        <dt className="text-sm font-medium text-gray-600">
+                                    <div className="rounded-2xl bg-[#1B4332] p-5 text-white">
+                                        <dt className="text-xs font-semibold uppercase tracking-wider text-[#C6D9CC]">
                                             Total Cost
                                         </dt>
-
-                                        <dd className="mt-1 text-xl font-bold text-blue-800">
+                                        <dd className="mt-3 text-xl font-bold">
                                             {money(billing.total_cost)}
                                         </dd>
                                     </div>
                                 </dl>
 
-                                <p className="mt-5 border-t border-gray-200 pt-4 text-xs text-gray-600">
-                                    Billing amounts are based on the saved
-                                    shipment and its billing statement.
+                                <p className="mt-5 border-t border-[#E9EDE7] pt-4 text-xs leading-5 text-[#7A827B] dark:border-[#354139] dark:text-[#AAB4AC]">
+                                    Billing amounts are based on the saved shipment
+                                    and its billing statement.
                                 </p>
                             </>
                         ) : (
-                            <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
-                                No billing statement is available for this
-                                shipment yet.
-                            </p>
+                            <div className="rounded-2xl border border-[#E8DDBB] bg-[#FBF7E9] p-4 text-sm text-[#817044] dark:border-[#625637] dark:bg-[#332F21] dark:text-[#C9B982]">
+                                No billing statement is available for this shipment yet.
+                            </div>
                         )}
                     </section>
                 </div>
             </main>
-        </>
+        </AppLayout>
     );
 }
