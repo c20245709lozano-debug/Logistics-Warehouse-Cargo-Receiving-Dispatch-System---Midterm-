@@ -7,7 +7,6 @@ import type { BreadcrumbItem } from '@/types';
 import {
     ArchiveBoxIcon,
     ArrowLeftIcon,
-    CalendarDaysIcon,
     CheckCircleIcon,
     ClockIcon,
     CubeIcon,
@@ -56,11 +55,22 @@ type Props = {
     shipment: Shipment;
 };
 
+type DispatchStatus = 'stored' | 'scheduled' | 'today' | 'dispatched';
+
 function money(value: number | string | undefined): string {
     return Number(value ?? 0).toLocaleString('en-PH', {
         style: 'currency',
         currency: 'PHP',
     });
+}
+
+function getLocalDateString(): string {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
 }
 
 function formatDate(value: string | null | undefined): string {
@@ -72,6 +82,7 @@ function formatDate(value: string | null | undefined): string {
     if (!match) return value;
 
     const [, year, month, day] = match;
+
     const date = new Date(
         Number(year),
         Number(month) - 1,
@@ -110,15 +121,29 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function ShowShipment({ shipment }: Props) {
+    const today = getLocalDateString();
+    const savedDispatchDate = shipment.dispatch_date?.slice(0, 10) ?? null;
+
     const [dispatchDate, setDispatchDate] = useState(
-        shipment.dispatch_date?.slice(0, 10) ??
-        new Date().toLocaleDateString('en-CA'),
+        savedDispatchDate ?? today,
     );
 
     const [processing, setProcessing] = useState(false);
 
+    let dispatchStatus: DispatchStatus;
+
+    if (!savedDispatchDate) {
+        dispatchStatus = 'stored';
+    } else if (savedDispatchDate < today) {
+        dispatchStatus = 'dispatched';
+    } else if (savedDispatchDate === today) {
+        dispatchStatus = 'today';
+    } else {
+        dispatchStatus = 'scheduled';
+    }
+
     function dispatchShipment() {
-        if (shipment.dispatch_date || processing) {
+        if (savedDispatchDate || processing) {
             return;
         }
 
@@ -135,7 +160,7 @@ export default function ShowShipment({ shipment }: Props) {
         }
 
         const confirmed = window.confirm(
-            `Dispatch shipment #${shipment.id} on ${dispatchDate}? The billing statement will be recalculated.`,
+            `Save the dispatch date for shipment #${shipment.id} as ${dispatchDate}? The billing statement will be recalculated.`,
         );
 
         if (!confirmed) {
@@ -176,6 +201,25 @@ export default function ShowShipment({ shipment }: Props) {
     const formattedVolume = Number(shipment.volume_cbm).toLocaleString(
         'en-PH',
     );
+
+    const statusDetails = {
+        stored: {
+            label: 'Currently Stored',
+            message: 'This shipment is still stored in the warehouse.',
+        },
+        scheduled: {
+            label: 'Scheduled for Dispatch',
+            message: `This shipment is scheduled to be dispatched on ${formatDate(savedDispatchDate)}.`,
+        },
+        today: {
+            label: 'Dispatch Today',
+            message: 'This shipment is scheduled to leave the warehouse today.',
+        },
+        dispatched: {
+            label: 'Successfully Dispatched',
+            message: `This shipment was dispatched on ${formatDate(savedDispatchDate)}.`,
+        },
+    }[dispatchStatus];
 
     return (
         <AppLayout
@@ -230,10 +274,20 @@ export default function ShowShipment({ shipment }: Props) {
                         </div>
 
                         <div className="relative mt-6 border-t border-white/15 pt-5">
-                            {shipment.dispatch_date ? (
+                            {dispatchStatus === 'dispatched' ? (
                                 <span className="inline-flex items-center gap-2 rounded-full bg-[#D9EBDD] px-3 py-1.5 text-xs font-bold text-[#24563F]">
                                     <CheckCircleIcon className="h-4 w-4" />
-                                    Dispatched
+                                    Successfully Dispatched
+                                </span>
+                            ) : dispatchStatus === 'today' ? (
+                                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4E9C9] px-3 py-1.5 text-xs font-bold text-[#795E20]">
+                                    <ClockIcon className="h-4 w-4" />
+                                    Dispatch Today
+                                </span>
+                            ) : dispatchStatus === 'scheduled' ? (
+                                <span className="inline-flex items-center gap-2 rounded-full bg-[#F4E9C9] px-3 py-1.5 text-xs font-bold text-[#795E20]">
+                                    <ClockIcon className="h-4 w-4" />
+                                    Scheduled for Dispatch
                                 </span>
                             ) : (
                                 <span className="inline-flex items-center gap-2 rounded-full bg-[#F4E9C9] px-3 py-1.5 text-xs font-bold text-[#795E20]">
@@ -308,7 +362,7 @@ export default function ShowShipment({ shipment }: Props) {
                             </div>
                         </div>
 
-                        {shipment.dispatch_date ? (
+                        {dispatchStatus === 'dispatched' ? (
                             <div className="rounded-2xl border border-[#CFE3D2] bg-[#EDF6EE] p-5 dark:border-[#405B45] dark:bg-[#26382A]">
                                 <div className="flex items-start gap-3">
                                     <CheckCircleIcon className="mt-0.5 h-6 w-6 shrink-0 text-[#39734D] dark:text-[#A9D4B4]" />
@@ -318,7 +372,43 @@ export default function ShowShipment({ shipment }: Props) {
                                         </p>
                                         <p className="mt-1 text-sm leading-6 text-[#536F58] dark:text-[#B4CBB8]">
                                             This shipment was dispatched on{' '}
-                                            <strong>{formatDate(shipment.dispatch_date)}</strong>.
+                                            <strong>{formatDate(savedDispatchDate)}</strong>.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : dispatchStatus === 'scheduled' ? (
+                            <div className="rounded-2xl border border-[#E8DDBB] bg-[#FBF7E9] p-5 dark:border-[#625637] dark:bg-[#332F21]">
+                                <div className="flex items-start gap-3">
+                                    <ClockIcon className="mt-0.5 h-6 w-6 shrink-0 text-[#A47B2D] dark:text-[#D8C18A]" />
+                                    <div>
+                                        <p className="font-bold text-[#795E20] dark:text-[#E5D5A8]">
+                                            Scheduled for Dispatch
+                                        </p>
+                                        <p className="mt-1 text-sm leading-6 text-[#817044] dark:text-[#C9B982]">
+                                            This shipment is scheduled to be dispatched on{' '}
+                                            <strong>{formatDate(savedDispatchDate)}</strong>.
+                                        </p>
+                                        <p className="mt-2 text-xs text-[#817044] dark:text-[#C9B982]">
+                                            The shipment is still considered stored in the warehouse until its dispatch date.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : dispatchStatus === 'today' ? (
+                            <div className="rounded-2xl border border-[#E8DDBB] bg-[#FBF7E9] p-5 dark:border-[#625637] dark:bg-[#332F21]">
+                                <div className="flex items-start gap-3">
+                                    <ClockIcon className="mt-0.5 h-6 w-6 shrink-0 text-[#A47B2D] dark:text-[#D8C18A]" />
+                                    <div>
+                                        <p className="font-bold text-[#795E20] dark:text-[#E5D5A8]">
+                                            Dispatch Today
+                                        </p>
+                                        <p className="mt-1 text-sm leading-6 text-[#817044] dark:text-[#C9B982]">
+                                            This shipment is scheduled to leave the warehouse today,{' '}
+                                            <strong>{formatDate(savedDispatchDate)}</strong>.
+                                        </p>
+                                        <p className="mt-2 text-xs text-[#817044] dark:text-[#C9B982]">
+                                            It will be marked as dispatched after today's date has passed.
                                         </p>
                                     </div>
                                 </div>
@@ -328,7 +418,7 @@ export default function ShowShipment({ shipment }: Props) {
                                 <div className="rounded-2xl border border-[#E8DDBB] bg-[#FBF7E9] p-4 dark:border-[#625637] dark:bg-[#332F21]">
                                     <p className="text-sm leading-6 text-[#817044] dark:text-[#C9B982]">
                                         This shipment is still stored in the warehouse.
-                                        Select the dispatch date when the cargo leaves.
+                                        Select its planned dispatch date.
                                     </p>
                                 </div>
 
@@ -337,7 +427,7 @@ export default function ShowShipment({ shipment }: Props) {
                                         htmlFor="dispatch_date"
                                         className="block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]"
                                     >
-                                        Dispatch Date
+                                        Planned Dispatch Date
                                     </label>
                                     <input
                                         id="dispatch_date"
@@ -359,7 +449,7 @@ export default function ShowShipment({ shipment }: Props) {
                                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#24563F] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <TruckIcon className="h-4 w-4" />
-                                    {processing ? 'Dispatching...' : 'Dispatch Shipment'}
+                                    {processing ? 'Saving...' : 'Save Dispatch Date'}
                                 </button>
                             </div>
                         )}

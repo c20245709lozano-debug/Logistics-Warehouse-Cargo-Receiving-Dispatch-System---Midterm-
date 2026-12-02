@@ -28,7 +28,9 @@ class WarehouseBayController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('warehouse-bays/create');
+        return Inertia::render('warehouse-bays/create', [
+            'nextBayCode' => $this->warehouseBayService->getNextBayCode(),
+        ]);
     }
 
     public function store(StoreWarehouseBayRequest $request): RedirectResponse
@@ -53,8 +55,10 @@ class WarehouseBayController extends Controller
         ]);
     }
 
-    public function update(UpdateWarehouseBayRequest $request, WarehouseBay $warehouseBay): RedirectResponse
-    {
+    public function update(
+        UpdateWarehouseBayRequest $request,
+        WarehouseBay $warehouseBay
+    ): RedirectResponse {
         $this->warehouseBayService->update(
             $warehouseBay,
             $request->validated()

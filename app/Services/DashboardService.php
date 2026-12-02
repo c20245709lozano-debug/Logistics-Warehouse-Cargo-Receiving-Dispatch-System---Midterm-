@@ -10,6 +10,7 @@ use App\Models\WarehouseBay;
 
 class DashboardService
 {
+    //optimize this
     public function getSummary(): array
     {
         return [

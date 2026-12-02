@@ -14,8 +14,11 @@ class WarehouseBayService
         return WarehouseBay::withCount([
             'shipments as occupied_shipments_count' => function ($query) {
                 $query->where(function ($activeQuery) {
-                    $activeQuery->whereNull('dispatch_date')
-                        ->orWhereDate('dispatch_date', '>', today());
+                    $activeQuery->whereDate('arrival_date', '<=', today())
+                        ->where(function ($query) {
+                            $query->whereNull('dispatch_date')
+                                ->orWhereDate('dispatch_date', '>=', today());
+                        });
                 });
             },
         ])
@@ -32,9 +35,63 @@ class WarehouseBayService
         ]);
     }
 
+    public function getNextBayCode(): string
+    {
+        $existingCodes = WarehouseBay::query()->pluck('bay_code');
+
+        $highestNumber = 0;
+
+        foreach ($existingCodes as $code) {
+            if (preg_match('/^WBAY-(\d+)$/i', $code, $matches)) {
+                $highestNumber = max(
+                    $highestNumber,
+                    (int) $matches[1]
+                );
+            }
+        }
+
+        return 'WBAY-' . str_pad(
+            (string) ($highestNumber + 1),
+            3,
+            '0',
+            STR_PAD_LEFT
+        );
+    }
+
     public function create(array $data): WarehouseBay
     {
-        return WarehouseBay::create($this->sanitizeData($data));
+        return DB::transaction(function () use ($data) {
+            unset($data['bay_code']);
+
+            $data = $this->sanitizeData($data);
+
+            $existingCodes = WarehouseBay::query()
+                ->lockForUpdate()
+                ->pluck('bay_code');
+
+            $highestNumber = 0;
+
+            foreach ($existingCodes as $code) {
+                if (preg_match('/^WBAY-(\d+)$/i', $code, $matches)) {
+                    $highestNumber = max(
+                        $highestNumber,
+                        (int) $matches[1]
+                    );
+                }
+            }
+
+            $generatedCode = 'WBAY-' . str_pad(
+                (string) ($highestNumber + 1),
+                3,
+                '0',
+                STR_PAD_LEFT
+            );
+
+            return WarehouseBay::create([
+                ...$data,
+                'bay_code' => $generatedCode,
+            ]);
+        });
     }
 
     public function update(
@@ -49,9 +106,10 @@ class WarehouseBayService
                 ->firstOrFail();
 
             $activeShipments = $bay->shipments()
+                ->whereDate('arrival_date', '<=', today())
                 ->where(function ($query) {
                     $query->whereNull('dispatch_date')
-                        ->orWhereDate('dispatch_date', '>', today());
+                        ->orWhereDate('dispatch_date', '>=', today());
                 })
                 ->get();
 
@@ -98,20 +156,6 @@ class WarehouseBayService
 
     private function sanitizeData(array $data): array
     {
-        if (array_key_exists('bay_code', $data)) {
-            $code = strip_tags((string) $data['bay_code']);
-            $code = preg_replace('/\s+/u', ' ', $code) ?? $code;
-
-            // Bay codes must always be uppercase.
-            $data['bay_code'] = strtoupper(trim($code));
-
-            if ($data['bay_code'] === '') {
-                throw ValidationException::withMessages([
-                    'bay_code' => 'The bay code is required.',
-                ]);
-            }
-        }
-
         foreach (['max_weight_kg', 'max_volume_cbm'] as $field) {
             if (array_key_exists($field, $data)) {
                 if (! is_numeric($data[$field])) {

@@ -24,7 +24,7 @@ class BillingStatementController extends Controller
     public function show(BillingStatement $billingStatement): Response
     {
         return Inertia::render('billing-statements/show', [
-            'billingStatement' => $this->billingStatementService
+            'statement' => $this->billingStatementService
                 ->getStatementWithShipment($billingStatement),
         ]);
     }

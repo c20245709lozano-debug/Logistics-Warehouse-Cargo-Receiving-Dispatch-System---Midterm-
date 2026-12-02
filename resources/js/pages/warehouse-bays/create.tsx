@@ -9,12 +9,16 @@ import {
     PlusIcon,
     ScaleIcon,
     CubeIcon,
+    HashtagIcon,
 } from '@heroicons/react/24/outline';
 
 type WarehouseBayForm = {
-    bay_code: string;
     max_weight_kg: string;
     max_volume_cbm: string;
+};
+
+type CreateProps = {
+    nextBayCode: string;
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -22,10 +26,9 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Add Warehouse Bay', href: '/warehouse-bays/create' },
 ];
 
-export default function Create() {
+export default function Create({ nextBayCode }: CreateProps) {
     const { data, setData, post, processing, errors } =
         useForm<WarehouseBayForm>({
-            bay_code: '',
             max_weight_kg: '',
             max_volume_cbm: '',
         });
@@ -70,8 +73,11 @@ export default function Create() {
                                 <div className="rounded-xl bg-[#EAF1E9] p-3 text-[#1B4332] dark:bg-[#30483A] dark:text-[#C1D9C6]">
                                     <ArchiveBoxIcon className="size-6" />
                                 </div>
+
                                 <div>
-                                    <h2 className="font-bold">Warehouse Bay Information</h2>
+                                    <h2 className="font-bold">
+                                        Warehouse Bay Information
+                                    </h2>
                                     <p className="mt-1 text-xs text-[#849087] dark:text-[#A6B3AA]">
                                         Complete all required storage details.
                                     </p>
@@ -80,47 +86,55 @@ export default function Create() {
 
                             <form onSubmit={submit} className="space-y-6">
                                 <div>
-                                    <label htmlFor="bay_code" className="mb-2 block text-sm font-semibold">
-                                        Bay Code <span className="text-red-500">*</span>
+                                    <label className="mb-2 block text-sm font-semibold">
+                                        Warehouse Bay Number
                                     </label>
-                                    <input
-                                        id="bay_code"
-                                        type="text"
-                                        value={data.bay_code}
-                                        onChange={(event) => setData('bay_code', event.target.value)}
-                                        placeholder="Example: BAY-001"
-                                        required
-                                        maxLength={50}
-                                        className="w-full rounded-xl border border-[#DDE4DC] bg-[#FAFBF8] px-4 py-3 text-sm outline-none transition placeholder:text-[#A0AAA1] focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#455349] dark:bg-[#29342D] dark:text-white dark:placeholder:text-[#849087] dark:focus:border-[#8DB59A]"
-                                    />
-                                    {errors.bay_code && (
-                                        <p className="mt-2 text-sm text-red-600 dark:text-red-400">
-                                            {errors.bay_code}
-                                        </p>
-                                    )}
+
+                                    <div className="flex items-center gap-3 rounded-xl border border-[#B9CBBE] bg-[#F2F6F1] px-4 py-4 dark:border-[#526B59] dark:bg-[#293A30]">
+                                        <HashtagIcon className="size-7 shrink-0 text-[#1B4332] dark:text-[#B7D8C4]" />
+
+                                        <div>
+                                            <p className="text-2xl font-bold tracking-wider text-[#1B4332] dark:text-[#D0E4D4]">
+                                                {nextBayCode}
+                                            </p>
+                                            <p className="mt-1 text-xs text-[#718078] dark:text-[#A6B3AA]">
+                                                Your next warehouse bay number
+                                            </p>
+                                        </div>
+                                    </div>
+
                                     <p className="mt-2 text-xs text-[#849087] dark:text-[#A6B3AA]">
-                                        Bay codes are automatically converted to uppercase when saved.
+                                        This number is automatically generated
+                                        and cannot be manually edited.
                                     </p>
                                 </div>
 
                                 <div>
-                                    <label htmlFor="max_weight_kg" className="mb-2 block text-sm font-semibold">
+                                    <label
+                                        htmlFor="max_weight_kg"
+                                        className="mb-2 block text-sm font-semibold"
+                                    >
                                         Maximum Weight (kg) <span className="text-red-500">*</span>
                                     </label>
+
                                     <div className="relative">
                                         <ScaleIcon className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#849087]" />
+
                                         <input
                                             id="max_weight_kg"
                                             type="number"
                                             min="0.01"
                                             step="0.01"
                                             value={data.max_weight_kg}
-                                            onChange={(event) => setData('max_weight_kg', event.target.value)}
+                                            onChange={(event) =>
+                                                setData('max_weight_kg', event.target.value)
+                                            }
                                             placeholder="Example: 5000.00"
                                             required
                                             className="w-full rounded-xl border border-[#DDE4DC] bg-[#FAFBF8] py-3 pl-12 pr-4 text-sm outline-none transition placeholder:text-[#A0AAA1] focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#455349] dark:bg-[#29342D] dark:text-white dark:placeholder:text-[#849087] dark:focus:border-[#8DB59A]"
                                         />
                                     </div>
+
                                     {errors.max_weight_kg && (
                                         <p className="mt-2 text-sm text-red-600 dark:text-red-400">
                                             {errors.max_weight_kg}
@@ -129,23 +143,31 @@ export default function Create() {
                                 </div>
 
                                 <div>
-                                    <label htmlFor="max_volume_cbm" className="mb-2 block text-sm font-semibold">
+                                    <label
+                                        htmlFor="max_volume_cbm"
+                                        className="mb-2 block text-sm font-semibold"
+                                    >
                                         Maximum Volume (CBM) <span className="text-red-500">*</span>
                                     </label>
+
                                     <div className="relative">
                                         <CubeIcon className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#849087]" />
+
                                         <input
                                             id="max_volume_cbm"
                                             type="number"
                                             min="0.01"
                                             step="0.01"
                                             value={data.max_volume_cbm}
-                                            onChange={(event) => setData('max_volume_cbm', event.target.value)}
+                                            onChange={(event) =>
+                                                setData('max_volume_cbm', event.target.value)
+                                            }
                                             placeholder="Example: 250.00"
                                             required
                                             className="w-full rounded-xl border border-[#DDE4DC] bg-[#FAFBF8] py-3 pl-12 pr-4 text-sm outline-none transition placeholder:text-[#A0AAA1] focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#455349] dark:bg-[#29342D] dark:text-white dark:placeholder:text-[#849087] dark:focus:border-[#8DB59A]"
                                         />
                                     </div>
+
                                     {errors.max_volume_cbm && (
                                         <p className="mt-2 text-sm text-red-600 dark:text-red-400">
                                             {errors.max_volume_cbm}
@@ -160,6 +182,7 @@ export default function Create() {
                                     >
                                         Cancel
                                     </Link>
+
                                     <button
                                         type="submit"
                                         disabled={processing}
@@ -176,14 +199,18 @@ export default function Create() {
                             <div className="mb-5 inline-flex rounded-xl bg-white/10 p-3">
                                 <ArchiveBoxIcon className="size-7" />
                             </div>
+
                             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#B7D0BD]">
                                 Storage Management
                             </p>
+
                             <h3 className="mt-3 text-xl font-bold">
                                 Define your storage capacity.
                             </h3>
+
                             <p className="mt-3 text-sm leading-6 text-[#D0DED3]">
-                                Each warehouse bay has a code and maximum
+                                Each warehouse bay receives a unique
+                                automatically generated code and maximum
                                 weight and volume limits for storing cargo.
                             </p>
 
@@ -192,14 +219,19 @@ export default function Create() {
                                     <ScaleIcon className="size-5 text-[#C1D9C6]" />
                                     <div>
                                         <p className="text-sm font-semibold">Weight</p>
-                                        <p className="text-xs text-[#D0DED3]">Measured in kilograms (kg)</p>
+                                        <p className="text-xs text-[#D0DED3]">
+                                            Measured in kilograms (kg)
+                                        </p>
                                     </div>
                                 </div>
+
                                 <div className="flex items-center gap-3">
                                     <CubeIcon className="size-5 text-[#C1D9C6]" />
                                     <div>
                                         <p className="text-sm font-semibold">Volume</p>
-                                        <p className="text-xs text-[#D0DED3]">Measured in cubic meters (CBM)</p>
+                                        <p className="text-xs text-[#D0DED3]">
+                                            Measured in cubic meters (CBM)
+                                        </p>
                                     </div>
                                 </div>
                             </div>

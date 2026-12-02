@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CargoCategory;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -11,7 +12,8 @@ class CargoCategoryService
 {
     public function getPaginatedCategories(): LengthAwarePaginator
     {
-        return CargoCategory::withCount('shipments')
+        return CargoCategory::query()
+            ->withCount('shipments')
             ->orderBy('category_name')
             ->paginate(10);
     }
@@ -24,25 +26,37 @@ class CargoCategoryService
 
     public function create(array $data): CargoCategory
     {
-        return CargoCategory::create($this->sanitizeData($data));
+        return DB::transaction(function () use ($data) {
+            return CargoCategory::create(
+                $this->sanitizeData($data)
+            );
+        });
     }
 
     public function update(
         CargoCategory $category,
         array $data
     ): CargoCategory {
-        $category->update($this->sanitizeData($data));
+        return DB::transaction(function () use ($category, $data) {
+            $category->update($this->sanitizeData($data));
 
-        return $category->refresh();
+            return $category->refresh();
+        });
     }
 
     public function delete(CargoCategory $category): bool
     {
-        if ($category->shipments()->exists()) {
-            return false;
-        }
+        return DB::transaction(function () use ($category) {
+            $category = CargoCategory::whereKey($category->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        return $category->delete();
+            if ($category->shipments()->exists()) {
+                return false;
+            }
+
+            return $category->delete();
+        });
     }
 
     private function sanitizeData(array $data): array
@@ -58,7 +72,6 @@ class CargoCategoryService
                 ]);
             }
 
-            // Automatically convert the category name to Title Case.
             $data['category_name'] = Str::title($name);
         }
 

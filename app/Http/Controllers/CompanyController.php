@@ -22,7 +22,7 @@ class CompanyController extends Controller
     public function index(): Response
     {
         return Inertia::render('companies/index', [
-            'companies' => $this->companyService->getPaginatedCompanies(),
+            'companies' => $this->companyService->getPaginatedCompanies(), 
         ]);
     }
 

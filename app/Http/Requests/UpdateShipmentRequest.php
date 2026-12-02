@@ -55,14 +55,14 @@ class UpdateShipmentRequest extends FormRequest
                 'max:9999999999.99',
             ],
             'arrival_date' => [
-                'required',
-                'date',
-            ],
-            'dispatch_date' => [
-                'nullable',
-                'date',
-                'after_or_equal:arrival_date',
-            ],
+    'required',
+    'date_format:Y-m-d',
+],
+'dispatch_date' => [
+    'nullable',
+    'date_format:Y-m-d',
+    'after_or_equal:arrival_date',
+],
             'shipping_fee' => [
                 'required',
                 'numeric',
@@ -124,16 +124,16 @@ class UpdateShipmentRequest extends FormRequest
                 'The cargo volume exceeds the allowed limit.',
 
             'arrival_date.required' =>
-                'Please provide the arrival date.',
-            'arrival_date.date' =>
-                'Please enter a valid arrival date.',
+    'Please provide the arrival date.',
+'arrival_date.date_format' =>
+    'The arrival date must use the YYYY-MM-DD format.',
 
-            'dispatch_date.date' =>
-                'Please enter a valid dispatch date.',
-            'dispatch_date.after_or_equal' =>
-                'The dispatch date must be on or after the arrival date.',
-
-            'shipping_fee.required' =>
+'dispatch_date.date_format' =>
+    'The dispatch date must use the YYYY-MM-DD format.',
+'dispatch_date.after_or_equal' =>
+    'The dispatch date must be on or after the arrival date.',
+            
+    'shipping_fee.required' =>
                 'Please enter the shipping fee.',
             'shipping_fee.numeric' =>
                 'The shipping fee must be a valid number.',

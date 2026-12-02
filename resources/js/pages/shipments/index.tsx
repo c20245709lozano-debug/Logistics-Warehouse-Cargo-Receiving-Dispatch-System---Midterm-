@@ -5,9 +5,7 @@ import type { BreadcrumbItem } from '@/types';
 
 import {
     ArchiveBoxIcon,
-    ArrowLeftIcon,
     ArrowRightIcon,
-    CalendarDaysIcon,
     CurrencyDollarIcon,
     EyeIcon,
     MagnifyingGlassIcon,
@@ -102,6 +100,7 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
         if (!match) return value;
 
         const [, year, month, day] = match;
+
         const date = new Date(
             Number(year),
             Number(month) - 1,
@@ -136,28 +135,30 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
     ).length;
 
     const cardClass =
-        'rounded-[24px] border border-[#E5E7DF] bg-white p-5 shadow-sm dark:border-[#303A33] dark:bg-[#202923]';
+        'min-w-0 rounded-2xl border border-[#E5E7DF] bg-white p-4 shadow-sm dark:border-[#303A33] dark:bg-[#202923]';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Shipment Management" />
 
-            <main className="min-h-screen bg-[#F7F7F2] p-4 text-[#202923] dark:bg-[#171C19] dark:text-[#F2F4EF] sm:p-6 lg:p-8">
-                <div className="mx-auto max-w-[1600px] space-y-6">
+            <main className="min-h-screen w-full min-w-0 overflow-x-hidden bg-[#F7F7F2] p-3 text-[#202923] dark:bg-[#171C19] dark:text-[#F2F4EF] sm:p-5 lg:p-6">
+                <div className="mx-auto w-full min-w-0 max-w-[1600px] space-y-6">
 
                     {/* Header */}
-                    <header className="relative overflow-hidden rounded-[28px] bg-[#1B4332] p-6 text-white shadow-sm sm:p-8">
+                    <header className="relative min-w-0 overflow-hidden rounded-[28px] bg-[#1B4332] p-6 text-white shadow-sm sm:p-8">
                         <div className="absolute -right-10 -top-16 h-56 w-56 rounded-full border-[30px] border-white/5" />
                         <div className="absolute -bottom-20 right-40 h-48 w-48 rounded-full bg-white/5" />
+                        <div className="relative flex min-w-0 flex-wrap items-start justify-between gap-4">
 
-                        <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-                            <div>
+                            <div className="min-w-0">
                                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C6D9CC]">
                                     Logistics operations
                                 </p>
+
                                 <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
                                     Shipment Management
                                 </h1>
+
                                 <p className="mt-2 max-w-xl text-sm leading-6 text-[#D5E2D8]">
                                     Monitor cargo receiving, warehouse storage,
                                     and shipment dispatch records.
@@ -166,7 +167,7 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
 
                             <Link
                                 href="/shipments/create"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F7F7F2] px-5 py-3 text-sm font-bold text-[#1B4332] transition hover:bg-white"
+                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F7F7F2] px-5 py-3 text-sm font-bold text-[#1B4332] transition hover:bg-white"
                             >
                                 <PlusIcon className="h-5 w-5" />
                                 Create Shipment
@@ -175,68 +176,79 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                     </header>
 
                     {/* Summary Cards */}
-                    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <section className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className={cardClass}>
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2">
                                 <div className="rounded-xl bg-[#EDF3EE] p-3 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
                                     <ArchiveBoxIcon className="h-6 w-6" />
                                 </div>
+
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
                                     All records
                                 </span>
                             </div>
+
                             <p className="mt-5 text-3xl font-bold tabular-nums">
                                 {shipments.total}
                             </p>
+
                             <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
                                 Total shipments
                             </p>
                         </div>
 
                         <div className={cardClass}>
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2">
                                 <div className="rounded-xl bg-[#F5F0DF] p-3 text-[#92732D] dark:bg-[#393421] dark:text-[#E4CF8B]">
                                     <TruckIcon className="h-6 w-6" />
                                 </div>
+
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
                                     Current page
                                 </span>
                             </div>
+
                             <p className="mt-5 text-3xl font-bold tabular-nums">
                                 {storedCount}
                             </p>
+
                             <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
                                 Currently stored
                             </p>
                         </div>
 
                         <div className={cardClass}>
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2">
                                 <div className="rounded-xl bg-[#EAF2EB] p-3 text-[#39734D] dark:bg-[#293B2D] dark:text-[#A9D4B4]">
                                     <ArrowRightIcon className="h-6 w-6" />
                                 </div>
+
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
                                     Current page
                                 </span>
                             </div>
+
                             <p className="mt-5 text-3xl font-bold tabular-nums">
                                 {dispatchedCount}
                             </p>
+
                             <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
                                 Dispatched shipments
                             </p>
                         </div>
 
                         <div className={cardClass}>
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2">
                                 <div className="rounded-xl bg-[#F1ECE7] p-3 text-[#936B4D] dark:bg-[#3A3029] dark:text-[#D7B89D]">
                                     <CurrencyDollarIcon className="h-6 w-6" />
                                 </div>
+
                                 <span className="text-xs font-semibold uppercase tracking-wider text-[#89958B]">
                                     Current page
                                 </span>
                             </div>
-                            <p className="mt-5 text-xl font-bold tabular-nums">
+
+                            <p className="mt-5 break-words text-xl font-bold tabular-nums">
                                 {money(
                                     shipments.data.reduce((total, shipment) => {
                                         const billing =
@@ -250,6 +262,7 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                     }, 0),
                                 )}
                             </p>
+
                             <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
                                 Combined shipment costs
                             </p>
@@ -257,15 +270,17 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                     </section>
 
                     {/* Search and Filters */}
-                    <section className="rounded-[24px] border border-[#E5E7DF] bg-white p-5 shadow-sm dark:border-[#303A33] dark:bg-[#202923] sm:p-6">
-                        <div className="mb-5 flex items-center gap-3">
-                            <div className="rounded-xl bg-[#EDF3EE] p-2.5 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                    <section className="min-w-0 rounded-[24px] border border-[#E5E7DF] bg-white p-5 shadow-sm dark:border-[#303A33] dark:bg-[#202923] sm:p-6">
+                        <div className="mb-5 flex min-w-0 items-center gap-3">
+                            <div className="shrink-0 rounded-xl bg-[#EDF3EE] p-2.5 text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
                                 <MagnifyingGlassIcon className="h-5 w-5" />
                             </div>
-                            <div>
+
+                            <div className="min-w-0">
                                 <h2 className="font-bold">
                                     Find Shipment Records
                                 </h2>
+
                                 <p className="text-sm text-[#7A827B] dark:text-[#AAB4AC]">
                                     Search and narrow down your shipment list.
                                 </p>
@@ -275,37 +290,39 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                         <form
                             method="GET"
                             action="/shipments"
-                            className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 xl:grid-cols-4"
+                            className="grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2"
                         >
-                            <div>
+                            <div className="min-w-0">
                                 <label
                                     htmlFor="search"
                                     className="mb-2 block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]"
                                 >
                                     Search
                                 </label>
+
                                 <input
                                     id="search"
                                     type="search"
                                     name="search"
                                     defaultValue={filters.search}
                                     placeholder="ID, sender, receiver, category..."
-                                    className="w-full rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none transition placeholder:text-[#9AA39A] focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
+                                    className="w-full min-w-0 rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none transition placeholder:text-[#9AA39A] focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
                                 />
                             </div>
 
-                            <div>
+                            <div className="min-w-0">
                                 <label
                                     htmlFor="status"
                                     className="mb-2 block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]"
                                 >
                                     Shipment Status
                                 </label>
+
                                 <select
                                     id="status"
                                     name="status"
                                     defaultValue={filters.status}
-                                    className="w-full rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
+                                    className="w-full min-w-0 rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
                                 >
                                     <option value="all">All Shipments</option>
                                     <option value="stored">Currently Stored</option>
@@ -313,23 +330,24 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                 </select>
                             </div>
 
-                            <div>
+                            <div className="min-w-0">
                                 <label
                                     htmlFor="arrival_date"
                                     className="mb-2 block text-sm font-semibold text-[#37433A] dark:text-[#DCE5DD]"
                                 >
                                     Arrival Date
                                 </label>
+
                                 <input
                                     id="arrival_date"
                                     type="date"
                                     name="arrival_date"
                                     defaultValue={filters.arrival_date}
-                                    className="w-full rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
+                                    className="w-full min-w-0 rounded-xl border border-[#DDE3DC] bg-[#FAFBF8] px-3 py-2.5 text-sm text-[#202923] outline-none focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/10 dark:border-[#3B473F] dark:bg-[#171F19] dark:text-[#F2F4EF]"
                                 />
                             </div>
 
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex min-w-0 flex-wrap gap-2">
                                 <button
                                     type="submit"
                                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24563F]"
@@ -349,24 +367,28 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                         </form>
                     </section>
 
-                    {/* Results */}
-                    <section className="overflow-hidden rounded-[24px] border border-[#E5E7DF] bg-white shadow-sm dark:border-[#303A33] dark:bg-[#202923]">
-                        <div className="flex flex-col gap-2 border-b border-[#E9EDE7] px-5 py-5 dark:border-[#354139] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                            <div>
-                                <h2 className="font-bold">Shipment Records</h2>
+                    {/* Shipment Records */}
+                    <section className="min-w-0 overflow-hidden rounded-[24px] border border-[#E5E7DF] bg-white shadow-sm dark:border-[#303A33] dark:bg-[#202923]">
+                        <div className="flex min-w-0 flex-col gap-2 border-b border-[#E9EDE7] px-5 py-5 dark:border-[#354139] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                            <div className="min-w-0">
+                                <h2 className="font-bold">
+                                    Shipment Records
+                                </h2>
+
                                 <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
                                     Showing {shipments.from ?? 0}–{shipments.to ?? 0} of{' '}
                                     {shipments.total} shipments
                                 </p>
                             </div>
 
-                            <span className="inline-flex w-fit items-center rounded-full bg-[#EDF3EE] px-3 py-1.5 text-xs font-semibold text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
+                            <span className="inline-flex w-fit shrink-0 items-center rounded-full bg-[#EDF3EE] px-3 py-1.5 text-xs font-semibold text-[#1B4332] dark:bg-[#2C3B31] dark:text-[#C6D9CC]">
                                 Page {shipments.current_page} of {shipments.last_page}
                             </span>
                         </div>
 
-                        <div className="overflow-x-auto">
-                            <table className="w-full min-w-[1200px] text-left text-sm">
+                        {/* Table scrolls inside this container */}
+                        <div className="w-full min-w-0 overflow-x-auto overscroll-x-contain">
+                           <table className="w-full min-w-0 table-fixed text-left text-xs">
                                 <thead className="bg-[#F1F4EF] text-xs uppercase tracking-wider text-[#58665B] dark:bg-[#29342C] dark:text-[#C6D0C7]">
                                     <tr>
                                         <th className="whitespace-nowrap px-4 py-4">ID</th>
@@ -391,9 +413,11 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                                 className="px-6 py-16 text-center"
                                             >
                                                 <ArchiveBoxIcon className="mx-auto h-10 w-10 text-[#AAB4AC]" />
+
                                                 <p className="mt-3 font-semibold text-[#37433A] dark:text-[#DCE5DD]">
                                                     No shipment records found
                                                 </p>
+
                                                 <p className="mt-1 text-sm text-[#7A827B] dark:text-[#AAB4AC]">
                                                     Try changing your search criteria or clearing the filters.
                                                 </p>
@@ -421,33 +445,43 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                                                     <td className="whitespace-nowrap px-4 py-4 font-bold text-[#1B4332] dark:text-[#C6D9CC]">
                                                         #{shipment.id}
                                                     </td>
+
                                                     <td className="max-w-48 px-4 py-4 font-medium">
                                                         {shipment.sender?.company_name ?? '—'}
                                                     </td>
+
                                                     <td className="max-w-48 px-4 py-4">
                                                         {shipment.receiver?.company_name ?? '—'}
                                                     </td>
+
                                                     <td className="max-w-48 px-4 py-4">
                                                         {category?.category_name ?? '—'}
                                                     </td>
+
                                                     <td className="whitespace-nowrap px-4 py-4">
                                                         {bay?.bay_code ?? '—'}
                                                     </td>
+
                                                     <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                                                         {Number(shipment.weight_kg).toLocaleString()}
                                                     </td>
+
                                                     <td className="whitespace-nowrap px-4 py-4 tabular-nums">
                                                         {Number(shipment.volume_cbm).toLocaleString()}
                                                     </td>
+
                                                     <td className="whitespace-nowrap px-4 py-4">
                                                         {formatDate(shipment.arrival_date)}
                                                     </td>
+
                                                     <td className="whitespace-nowrap px-4 py-4">
                                                         {formatDate(shipment.dispatch_date)}
                                                     </td>
+
                                                     <td className="whitespace-nowrap px-4 py-4 font-semibold tabular-nums">
                                                         {money(billing?.total_cost)}
                                                     </td>
+
                                                     <td className="whitespace-nowrap px-4 py-4">
                                                         <div className="flex items-center gap-2">
                                                             <Link
@@ -484,10 +518,11 @@ export default function ShipmentsIndex({ shipments, filters }: Props) {
                             </table>
                         </div>
 
+                        {/* Pagination */}
                         {shipments.last_page > 1 && (
                             <nav
                                 aria-label="Shipment pagination"
-                                className="flex flex-wrap gap-2 border-t border-[#E9EDE7] px-5 py-4 dark:border-[#354139] sm:px-6"
+                                className="flex min-w-0 flex-wrap gap-2 border-t border-[#E9EDE7] px-5 py-4 dark:border-[#354139] sm:px-6"
                             >
                                 {shipments.links.map((link, index) => (
                                     <Link

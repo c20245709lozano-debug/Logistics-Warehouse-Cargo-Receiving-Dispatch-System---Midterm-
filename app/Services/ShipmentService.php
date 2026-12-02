@@ -3,16 +3,25 @@
 namespace App\Services;
 
 use App\Models\BillingStatement;
+use App\Models\CargoCategory;
+use App\Models\Company;
 use App\Models\Shipment;
 use App\Models\WarehouseBay;
+use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Carbon\Carbon;
-
-
 
 class ShipmentService
 {
+    private const SHIPMENT_RELATIONS = [
+        'sender:id,company_name',
+        'receiver:id,company_name',
+        'cargoCategory:id,category_name,daily_storage_rate',
+        'warehouseBay:id,bay_code,max_weight_kg,max_volume_cbm',
+        'billingStatement:id,shipment_id,storage_fee,shipping_fee,total_cost,created_at,updated_at',
+    ];
+
     public function create(array $data): Shipment
     {
         return $this->saveShipment(new Shipment(), $data);
@@ -56,32 +65,42 @@ class ShipmentService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $activeShipments = Shipment::where('warehouse_bay_id', $bay->id)
-                ->where(function ($query) {
-                    $query->whereNull('dispatch_date')
-                        ->orWhereDate('dispatch_date', '>', today());
-                })
-                ->when($shipment->exists, function ($query) use ($shipment) {
-                    $query->where('id', '!=', $shipment->id);
-                })
-                ->get();
-
-            $currentWeight = (float) $activeShipments->sum('weight_kg');
-            $currentVolume = (float) $activeShipments->sum('volume_cbm');
+            $today = Carbon::today();
 
             $arrivalDate = Carbon::parse(
                 $data['arrival_date'] ?? $shipment->arrival_date
             );
 
-            $dispatchDateValue = $data['dispatch_date']
-                ?? $shipment->dispatch_date;
+            $dispatchDateValue = array_key_exists('dispatch_date', $data)
+                ? $data['dispatch_date']
+                : $shipment->dispatch_date;
 
             $dispatchDate = $dispatchDateValue
                 ? Carbon::parse($dispatchDateValue)
                 : null;
 
-            $willOccupyBay = $dispatchDate === null ||
-                $dispatchDate->isAfter(today());
+            // Only arrived shipments that are not yet dispatched
+            // count toward the warehouse bay's current capacity.
+            $activeShipments = Shipment::where('warehouse_bay_id', $bay->id)
+                ->whereDate('arrival_date', '<=', $today)
+                ->where(function ($query) use ($today) {
+                    $query->whereNull('dispatch_date')
+                        ->orWhereDate('dispatch_date', '>=', $today);
+                })
+                ->when($shipment->exists, function ($query) use ($shipment) {
+                    $query->where('id', '!=', $shipment->id);
+                })
+                ->select(['weight_kg', 'volume_cbm'])
+                ->get();
+
+            $currentWeight = (float) $activeShipments->sum('weight_kg');
+            $currentVolume = (float) $activeShipments->sum('volume_cbm');
+
+            $willOccupyBay = ! $arrivalDate->greaterThan($today)
+                && (
+                    $dispatchDate === null
+                    || $dispatchDate->greaterThanOrEqualTo($today)
+                );
 
             $newWeight = (float) (
                 $data['weight_kg'] ?? $shipment->weight_kg ?? 0
@@ -108,9 +127,9 @@ class ShipmentService
             $shipment->fill($data);
             $shipment->save();
 
-            $storageEndDate = $dispatchDate ?? Carbon::today();
+            $storageEndDate = $dispatchDate ?? $today;
 
-            // Do not calculate negative storage duration for future arrivals.
+            // Future arrivals do not accumulate storage fees yet.
             $storageDays = $arrivalDate->greaterThan($storageEndDate)
                 ? 0
                 : $arrivalDate->diffInDays($storageEndDate) + 1;
@@ -130,13 +149,7 @@ class ShipmentService
                 ]
             );
 
-            return $shipment->load([
-                'sender',
-                'receiver',
-                'cargoCategory',
-                'warehouseBay',
-                'billingStatement',
-            ]);
+            return $shipment->load(self::SHIPMENT_RELATIONS);
         });
     }
 
@@ -172,64 +185,79 @@ class ShipmentService
 
         return $data;
     }
-    public function getPaginatedShipments(array $filters = [])
-{
-    $query = Shipment::query()->with([
-        'sender',
-        'receiver',
-        'cargoCategory',
-        'warehouseBay',
-        'billingStatement',
-    ]);
 
-    if (! empty($filters['search'])) {
-        $search = $filters['search'];
+    public function getPaginatedShipments(
+        array $filters = []
+    ): LengthAwarePaginator {
+        $query = Shipment::query()
+            ->with(self::SHIPMENT_RELATIONS);
 
-        $query->where(function ($q) use ($search) {
-            if (ctype_digit($search)) {
-                $q->orWhere('id', (int) $search);
-            }
+        if (! empty($filters['search'])) {
+            $search = $filters['search'];
 
-            $q->orWhereHas('sender', fn ($c) =>
-                $c->where('company_name', 'like', "%{$search}%")
-            )->orWhereHas('receiver', fn ($c) =>
-                $c->where('company_name', 'like', "%{$search}%")
-            )->orWhereHas('cargoCategory', fn ($c) =>
-                $c->where('category_name', 'like', "%{$search}%")
-            );
-        });
+            $query->where(function ($q) use ($search) {
+                if (ctype_digit($search)) {
+                    $q->orWhere('id', (int) $search);
+                }
+
+                $q->orWhereHas('sender', fn ($c) =>
+                    $c->where('company_name', 'like', "%{$search}%")
+                )->orWhereHas('receiver', fn ($c) =>
+                    $c->where('company_name', 'like', "%{$search}%")
+                )->orWhereHas('cargoCategory', fn ($c) =>
+                    $c->where('category_name', 'like', "%{$search}%")
+                );
+            });
+        }
+
+        $today = Carbon::today();
+
+        if (($filters['status'] ?? 'all') === 'stored') {
+            $query->whereDate('arrival_date', '<=', $today)
+                ->where(function ($q) use ($today) {
+                    $q->whereNull('dispatch_date')
+                        ->orWhereDate('dispatch_date', '>=', $today);
+                });
+        } elseif (($filters['status'] ?? 'all') === 'dispatched') {
+            $query->whereDate('dispatch_date', '<', $today);
+        }
+
+        if (! empty($filters['arrival_date'])) {
+            $query->whereDate('arrival_date', $filters['arrival_date']);
+        }
+
+        return $query->latest()
+            ->paginate(10)
+            ->withQueryString();
     }
 
-    if (($filters['status'] ?? 'all') === 'stored') {
-        $query->whereNull('dispatch_date');
-    } elseif (($filters['status'] ?? 'all') === 'dispatched') {
-        $query->whereNotNull('dispatch_date');
+    public function getFormDependencies(): array
+    {
+        return [
+            'companies' => Company::query()
+                ->select(['id', 'company_name'])
+                ->orderBy('company_name')
+                ->get(),
+
+            'categories' => CargoCategory::query()
+                ->select(['id', 'category_name', 'daily_storage_rate'])
+                ->orderBy('category_name')
+                ->get(),
+
+            'bays' => WarehouseBay::query()
+                ->select([
+                    'id',
+                    'bay_code',
+                    'max_weight_kg',
+                    'max_volume_cbm',
+                ])
+                ->orderBy('bay_code')
+                ->get(),
+        ];
     }
 
-    if (! empty($filters['arrival_date'])) {
-        $query->whereDate('arrival_date', $filters['arrival_date']);
+    public function getShipmentWithRelations(Shipment $shipment): Shipment
+    {
+        return $shipment->load(self::SHIPMENT_RELATIONS);
     }
-
-    return $query->latest()->paginate(10)->withQueryString();
-}
-
-public function getFormDependencies(): array
-{
-    return [
-        'companies' => \App\Models\Company::orderBy('company_name')->get(),
-        'categories' => \App\Models\CargoCategory::orderBy('category_name')->get(),
-        'bays' => \App\Models\WarehouseBay::orderBy('bay_code')->get(),
-    ];
-}
-
-public function getShipmentWithRelations(Shipment $shipment): Shipment
-{
-    return $shipment->load([
-        'sender',
-        'receiver',
-        'cargoCategory',
-        'warehouseBay',
-        'billingStatement',
-    ]);
-}
 }
